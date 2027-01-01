@@ -43,7 +43,7 @@ Only Sophisticated Backpacks is supported by default. Other **container/backpack
 
 Notes:
 
-- Only container items that can store things are accepted. Tools, weapons, food, and items that only work while held or equipped in a Curios slot are refused.
+- Only container items that can store things are accepted. Tools, weapons, food, and items that only work while held or equipped in a Curios slot will not be added.
 - Items that need to be held or equipped do not become backpack effects by being added.
 - The list is saved in the current world and synced between server and client.
 - Different tiers may be different items; add each one separately.
