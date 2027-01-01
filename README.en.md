@@ -2,12 +2,14 @@
 
 # 精妙背包连接物品栏
 
+> **Testing-stage notice: this mod is still under testing, and some features may not work yet. Back up your world before use.**
+
 A Forge 1.20.1 addon mod: items inside **Sophisticated Backpacks** work as if they
 were in your inventory, while they stay inside the backpack.
 
 - Official name: 精妙背包连接物品栏
 - Mod ID: `backpackinv`
-- Version: 2.2.1
+- Version: 2.2.2
 - Author: Art-Light666
 - Game version: Minecraft 1.20.1 / Forge 47.x
 - Required dependencies: none
@@ -158,7 +160,7 @@ Requires JDK 17.
 gradlew build
 ```
 
-The jar is written to `build/libs/backpackinv-2.2.1.jar`.
+The jar is written to `build/libs/backpackinv-2.2.2.jar`.
 
 The Gradle wrapper in this repository uses a Tencent mirror URL. Switch
 `gradle/wrapper/gradle-wrapper.properties` back to `services.gradle.org` if

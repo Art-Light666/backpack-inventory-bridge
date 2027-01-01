@@ -2,10 +2,12 @@
 
 # 精妙背包连接物品栏
 
+> **测试阶段提醒：本模组仍在测试中，部分功能可能未生效。使用前建议先备份存档。**
+
 一个 Forge 1.20.1 附属模组：让**精妙背包里的物品**像放在物品栏里一样生效，同时物品始终留在背包里。
 
 - 模组 ID：`backpackinv`
-- 版本：2.2.1
+- 版本：2.2.2
 - 作者：Art-Light666
 - 游戏版本：Minecraft 1.20.1 / Forge 47.x
 - 必需前置：无
@@ -156,7 +158,7 @@ backpackItemFilters = ["sophisticatedbackpacks:", "othermod:"]
 gradlew build
 ```
 
-生成的 jar 在 `build/libs/backpackinv-2.2.1.jar`。
+生成的 jar 在 `build/libs/backpackinv-2.2.2.jar`。
 
 本仓库的 Gradle wrapper 使用腾讯镜像地址；如有需要，可在 `gradle/wrapper/gradle-wrapper.properties` 中改回 `services.gradle.org`。
 
