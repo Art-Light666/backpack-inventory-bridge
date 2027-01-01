@@ -6,12 +6,75 @@ A Forge 1.20.1 addon mod that makes items inside **carried backpacks** behave mo
 like items in the player's inventory, while the items stay inside the backpack.
 
 - Mod ID: `backpackinv`
+- Version: 2.1.0
 - Loader: Forge 1.20.1 (47.x)
+- Java: 17
 - Required dependencies: none
-- Optional compatibility: Curios, Sophisticated Backpacks, Touhou Little Maid +
-  Toyohime's Fan addon (`tlm_silent_blade`)
+- Default supported backpack: Sophisticated Backpacks
+- Dedicated compatibility: Touhou Little Maid + Toyohime's Fan addon (`tlm_silent_blade`)
+- Optional integration: Curios (only to recognize a Sophisticated Backpack worn in the Curios back slot)
+- License: MIT
 
-## What it does
+One-line summary: **Only Sophisticated Backpacks is recognized out of the box (including one worn in the Curios back slot). The only dedicated per-mod compatibility is Touhou Little Maid soul charms for Toyohime's Fan. Other backpacks, passive items and totems rely on configured ID prefixes, the generic `inventoryTick` mechanism, and the totem list.**
+
+## Coverage
+
+### Supported backpacks
+
+| Backpack / position | Status | Details |
+| --- | --- | --- |
+| Sophisticated Backpacks | **Supported by default** | All tiers; recognized directly in the main inventory or offhand. In the `ys` modpack, Sophisticated Backpacks is the installed backpack mod. |
+| Sophisticated Backpacks in the Curios `back` slot | Supported when Curios is installed | Sophisticated Backpacks itself provides the Curios `back` slot tag; this mod reads equipped Curios items through reflection. Curios 5.14.1 is installed in the `ys` modpack. |
+| Other backpack mods | Manual configuration, not built in | Add the mod's item ID prefix to `items.backpackItemFilters`; the backpack item must also expose a usable, modifiable Forge `IItemHandler` capability. This version has no dedicated adapter for other backpack mods; a backpack mod without that capability needs extra compatibility code. |
+
+The only built-in default prefix is `sophisticatedbackpacks:`. Example:
+
+```toml
+[items]
+# A prefix is "namespace:". If another backpack mod has item id othermod:backpack, add othermod:
+backpackItemFilters = ["sophisticatedbackpacks:", "othermod:"]
+```
+
+Enable advanced tooltips with F3+H to see item IDs.
+
+### What is Curios?
+
+Curios is **not a backpack mod and not an item**. It is a separate accessory-slot mod/API that adds extra equipment slots (rings, necklaces, charms, back, etc.) for the player. Many mods' accessories rely on it; such accessories only count as equipped when placed in the matching Curios slot, not when they are in a backpack or the normal inventory.
+
+The only thing this mod does with Curios is:
+
+- Sophisticated Backpacks can be worn in Curios' `back` slot.
+- With Curios installed, this mod also treats a Sophisticated Backpack worn in that back slot as a carried backpack, so its contents keep working.
+- Curios is optional. Without Curios, backpacks in the main inventory or offhand still work.
+- This mod does not turn Curios accessories inside a backpack into equipped items; those still have to be equipped in their Curios slots.
+
+### Mods and items covered
+
+| Type | Mod (mod ID) | Item / configuration | Details |
+| --- | --- | --- | --- |
+| `inventoryTick` passive items (generic) | Apotheosis (`apotheosis`) | `apotheosis:potion_charm` (potion charm) | Any item that overrides `inventoryTick` works automatically inside a backpack. In `ys`, Apotheosis is configured with `Restrict Charms to Curios=false`, so potion charms work from the inventory/backpack. |
+| Same | ProjectE (`projecte`) | `projecte:repair_talisman` (Repair Talisman) | Uses `inventoryTick`. |
+| Same | Reliquary (`reliquary`) | `reliquary:pyromancer_staff` (Pyromancer's Staff) | Uses `inventoryTick`. |
+| Same | CrockPot (`crockpot`) | `crockpot:gnaws_coin` (Gnaw's Favor) | Uses `inventoryTick`. |
+| Same | Enigmatic Legacy (`enigmaticlegacy`) | `enigmaticlegacy:enigmatic_amulet` | Uses `inventoryTick`. |
+| Same | Any mod | Any item that overrides `inventoryTick` | Not limited to the examples above and needs no per-item configuration; items that do not override the method are not in this category. |
+| Backpack totems (configured) | Vanilla | `minecraft:totem_of_undying` (default) | Configured via `items.totemItems`; the totem stays in the backpack and is consumed from it after reviving the player. |
+| Same | Avaritia (`avaritia`) | `avaritia:infinity_totem` (added by the `ys` config) | Not a generic default; added in the `ys` configuration. |
+| Totem logic enhancement | Better Totem of Undying | No item; enhances the vanilla totem check | This mod first invokes the game's own `checkTotemDeathProtection`, so such enhancements apply as well. |
+| Soul charms / Toyohime's Fan (dedicated code compatibility) | Touhou Little Maid (`touhou_little_maid`) | `touhou_little_maid:smart_slab_has_maid`, `smart_slab_init`, `smart_slab_empty` | See "Soul charms stay in the backpack and work with Toyohime's Fan" below. |
+| Same | Toyohime's Fan addon (`tlm_silent_blade`) | Built against the method layout of `tlm_silent_blade` 1.2.0 | Only active when this addon is installed; otherwise the Mixin plugin skips it. |
+| Optional slot integration | Curios (`curios`) + Sophisticated Backpacks | A Sophisticated Backpack worn in the Curios `back` slot | Reads equipped Curios items through reflection; used only for backpack recognition, not to activate Curios accessories themselves. |
+
+Notes:
+
+- The only dedicated adaptation of another mod's internal logic is the `tlm_silent_blade` soul-charm search/update logic (using `touhou_little_maid` soul-charm items). Other passives and totems use the generic mechanisms or configuration lists.
+- In `ys`, Apotheosis potion charms work inside a backpack (`Restrict Charms to Curios=false`). If another modpack restricts potion charms to Curios, this mod does not treat them as equipped Curios items.
+- Not covered by built-in compatibility:
+  - Backpack mods other than Sophisticated Backpacks (manual prefix plus the Forge `IItemHandler` requirement);
+  - Other mods that scan the player's inventory in their own event handlers (these need a dedicated compatibility hook);
+  - Curios-only accessory effects being activated from inside a backpack.
+
+## Features
 
 ### 1. Inventory tick for backpack contents
 
@@ -24,9 +87,9 @@ just like items in the player's inventory.
   blocks/materials cost almost nothing.
 - Durability, count and NBT changes are written back through the backpack's item
   handler. Nothing is moved out of the backpack.
-- This covers inventory-tick passives such as Apotheosis potion charms, ProjectE
-  Repair Talisman, Reliquary Pyromancer Staff, CrockPot Gnaw's Coin, Enigmatic
-  Legacy's Enigmatic Amulet, and similar items.
+- This covers items such as Apotheosis potion charms, ProjectE Repair Talisman,
+  Reliquary's Pyromancer Staff, CrockPot's Gnaw's Favor, and Enigmatic Legacy's
+  Enigmatic Amulet.
 
 ### 2. Totems work from a backpack
 
@@ -69,20 +132,9 @@ they remain inside a carried backpack.
 
 ### 4. Backpacks in Curios slots
 
-Backpacks worn in Curios slots are included when the equipped Curios inventory is
-available. Curios is accessed through reflection, so it is not a build dependency.
-
-## Supported backpacks
-
-A carried item is treated as a backpack when:
-
-1. its registry id starts with one of `items.backpackItemFilters` (default
-   `sophisticatedbackpacks:`), and
-2. its ItemStack exposes a Forge `IItemHandler` capability that is modifiable.
-
-Add other backpack mod prefixes to `items.backpackItemFilters` to include them.
-No code changes are needed for any backpack whose ItemStack exposes a Forge
-`IItemHandler` capable inventory.
+See "What is Curios?" above. In short: with Curios installed, a Sophisticated
+Backpack worn in the Curios `back` slot is also recognized; Curios is not a
+required dependency.
 
 ## Configuration
 

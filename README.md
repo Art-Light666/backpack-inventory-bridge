@@ -7,9 +7,71 @@
 - 模组 ID：`backpackinv`
 - 版本：2.1.0
 - 加载器：Forge 1.20.1（47.x）
-- 所需前置：无
-- 可选兼容：Curios、Sophisticated Backpacks（精妙背包）、Touhou Little Maid（车万女仆）+ 绵月丰姬的山海扇附属（`tlm_silent_blade`）
+- Java：17
+- 必需前置：无
+- 默认支持的背包：Sophisticated Backpacks（精妙背包）
+- 专用兼容：Touhou Little Maid（车万女仆）+ 绵月丰姬的山海扇附属（`tlm_silent_blade`）
+- 可选集成：Curios（只用于识别戴在 Curios 背饰槽里的精妙背包）
 - 许可证：MIT
+
+一句话版：**默认只识别精妙背包（包括 Curios 背饰槽里的）；专用适配只有车万女仆山海扇的魂符；其它背包、被动道具和图腾分别靠配置前缀、`inventoryTick` 通用机制和图腾列表处理。**
+
+## 支持范围
+
+### 支持哪些背包
+
+| 背包/位置 | 状态 | 说明 |
+| --- | --- | --- |
+| Sophisticated Backpacks（精妙背包） | **默认支持** | 所有等级；放在主物品栏或副手时直接识别。在 `ys` 整合包中实际安装的背包模组是精妙背包。 |
+| 精妙背包放在 Curios `back` 槽 | 安装 Curios 后支持 | 精妙背包本身提供 Curios 的 `back` 槽标签；本模组通过反射读取 Curios 已装备的物品。`ys` 整合包已安装 Curios 5.14.1。 |
+| 其它背包模组 | 需手动配置，非默认支持 | 把其物品 ID 前缀加入 `items.backpackItemFilters`，且它的背包物品必须暴露可用、可修改的 Forge `IItemHandler`。当前版本没有内置其它背包模组的专用适配；不提供该能力的背包模组需要另写兼容代码。 |
+
+当前内置默认前缀只有 `sophisticatedbackpacks:`。配置示例：
+
+```toml
+[items]
+# 前缀是“命名空间:”。若另一个背包模组的物品 ID 是 othermod:backpack，就写 othermod:
+backpackItemFilters = ["sophisticatedbackpacks:", "othermod:"]
+```
+
+开 F3+H 显示高级提示可以看到物品 ID。
+
+### Curios 是什么？
+
+Curios **不是背包模组，也不是物品**。它是一个独立的“饰品栏”模组/API，为玩家增加戒指、项链、护符、背饰等额外装备槽。很多模组的饰品靠它生效；这些饰品**只有放进对应的 Curios 槽位才算佩戴**，放在背包里不算。
+
+本模组与 Curios 有关的只有这一件事：
+
+- 精妙背包可以放进 Curios 的 `back`（背饰）槽。
+- 安装 Curios 后，本模组也会把这种**戴在背饰槽里的精妙背包**当作随身背包来处理，让里面的物品继续生效。
+- Curios 是可选依赖。没有 Curios 时，放在主物品栏或副手的背包照常生效。
+- 本模组不会把背包里的 Curios 饰品变成“已佩戴”；这类饰品仍需装备到 Curios 槽位。
+
+### 已适配 / 已覆盖的模组与物品
+
+| 类型 | 模组（模组 ID） | 物品/配置 | 说明 |
+| --- | --- | --- | --- |
+| `inventoryTick` 被动道具（通用） | Apotheosis（`apotheosis`） | `apotheosis:potion_charm`（药水护符） | 任意重写了 `inventoryTick` 的物品都会在背包内自动生效。`ys` 里 Apotheosis 配置为 `Restrict Charms to Curios=false`，所以药水护符可在背包内生效。 |
+| 同上 | ProjectE（`projecte`） | `projecte:repair_talisman`（修复护符） | 走 `inventoryTick`。 |
+| 同上 | Reliquary（`reliquary`） | `reliquary:pyromancer_staff`（火法师杖） | 走 `inventoryTick`。 |
+| 同上 | CrockPot（`crockpot`） | `crockpot:gnaws_coin`（Gnaw's Favor） | 走 `inventoryTick`。 |
+| 同上 | 谜之遗产（`enigmaticlegacy`） | `enigmaticlegacy:enigmatic_amulet` | 走 `inventoryTick`。 |
+| 同上 | 任意模组 | 任意重写 `inventoryTick` 的物品 | 不限于上面的例子，无需逐个配置；没有重写该方法的物品不在这一类。 |
+| 背包图腾（配置机制） | 原版 | `minecraft:totem_of_undying`（默认） | 通过 `items.totemItems` 配置；图腾仍留在背包，复活后从背包扣除。 |
+| 同上 | Avaritia（`avaritia`） | `avaritia:infinity_totem`（`ys` 配置额外加入） | 不是通用默认值；`ys` 配置里已加入。 |
+| 图腾逻辑增强 | Better Totem of Undying | 不提供物品，只增强原版图腾检测 | 本模组会先调用游戏自身的 `checkTotemDeathProtection`，所以这类增强会一起生效。 |
+| 魂符 / 山海扇（专用代码适配） | 车万女仆（`touhou_little_maid`） | `touhou_little_maid:smart_slab_has_maid`、`smart_slab_init`、`smart_slab_empty` | 见下面“魂符留在背包里，配合山海扇使用”。 |
+| 同上 | 绵月丰姬的山海扇附属（`tlm_silent_blade`） | 按 `tlm_silent_blade` 1.2.0 的方法结构适配 | 只有安装这个附属时才启用，没装时 Mixin 插件自动跳过。 |
+| 可选槽位集成 | Curios（`curios`）+ 精妙背包 | 戴在 Curios `back` 槽里的精妙背包 | 通过反射读取 Curios 已装备物品；只用于背包识别，不激活 Curios 饰品本身。 |
+
+补充：
+
+- 针对单个模组内部逻辑写的专用适配只有 `tlm_silent_blade` 的山海扇魂符查找/更新逻辑（配合 `touhou_little_maid` 的魂符物品）。其它被动道具和图腾走通用机制或配置列表。
+- Apotheosis 药水护符在 `ys` 中可放背包生效；如果别的整合包把药水护符设为“仅 Curios 生效”，本模组不会把它当成已佩戴的 Curios 饰品。
+- 明确未内置覆盖：
+  - 除精妙背包以外的背包模组（需手动前缀并满足 Forge `IItemHandler` 条件）；
+  - 其它在自身事件处理器里直接扫描玩家物品栏的模组（需要专门的兼容钩子）；
+  - 只有佩戴在 Curios 槽位才生效的饰品从背包内生效。
 
 ## 功能
 
@@ -20,7 +82,7 @@
 - 默认客户端和服务端都会执行（与原版物品栏的行为一致），可在配置中改为仅服务端执行。
 - 只处理真正重写了 `inventoryTick` 的物品，普通方块和材料几乎没有开销。
 - 耐久、数量和 NBT 的变化会通过背包的物品处理器写回，物品不会被取出背包。
-- 覆盖 Apotheosis 药水护符、ProjectE 修复护符、Reliquary 火法师杖、CrockPot 的 Gnaw's Coin、谜之遗产的 Enigmatic Amulet 等物品。
+- 覆盖 Apotheosis 药水护符、ProjectE 修复护符、Reliquary 火法师杖、CrockPot 的 Gnaw's Favor（`crockpot:gnaws_coin`）、谜之遗产的 Enigmatic Amulet 等物品。
 
 ### 2. 背包里的图腾
 
@@ -45,16 +107,7 @@
 
 ### 4. Curios 槽位里的背包
 
-通过反射读取 Curios 已装备物品栏，把戴在 Curios 槽位里的背包也纳入；Curios 不是构建时的必需依赖。
-
-## 支持的背包
-
-满足以下两个条件时，携带的物品会被视为背包：
-
-1. 物品的注册 ID 以 `items.backpackItemFilters` 中的某个前缀开头（默认 `sophisticatedbackpacks:`）；
-2. 它的 ItemStack 暴露可修改的 Forge `IItemHandler` 能力。
-
-把其它背包模组的 ID 前缀加入 `items.backpackItemFilters` 就能支持它们；只要该背包的 ItemStack 提供可用的 Forge `IItemHandler` 物品栏，就不需要改代码。
+见上面“Curios 是什么？”。简单说：安装 Curios 后，戴在 Curios `back` 槽里的精妙背包也会被识别；Curios 不是必需前置。
 
 ## 配置
 
