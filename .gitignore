@@ -1,0 +1,33 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# Runtime and test output
+run/
+run-data/
+logs/
+.mixin.out/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+bin/
+*.launch
+.metadata/
+
+# Local artifacts and logs
+release/
+mcmodsrepo/
+*.log
+build-log*.txt
+*-log*.txt
+
+# OS
+.DS_Store
+Thumbs.db
