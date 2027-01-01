@@ -1,5 +1,9 @@
 package com.backpackinv;
 
+import com.backpackinv.custom.CustomBackpackSavedData;
+import com.backpackinv.custom.CustomBackpackSupport;
+import com.backpackinv.network.BackpackNetwork;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
@@ -14,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.items.IItemHandlerModifiable;
@@ -38,6 +44,22 @@ public final class BackpackEvents {
     private static volatile Method totemCheckMethod;
 
     private BackpackEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        CustomBackpackSavedData data = CustomBackpackSavedData.get(event.getServer().overworld());
+        CustomBackpackSupport.replaceAll(data.getIds());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        CustomBackpackSavedData data = CustomBackpackSavedData.get(player.serverLevel());
+        CustomBackpackSupport.replaceAll(data.getIds());
+        BackpackNetwork.syncToPlayer(player, data.getIds());
     }
 
     @SubscribeEvent

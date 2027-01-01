@@ -1,5 +1,6 @@
 package com.backpackinv;
 
+import com.backpackinv.network.BackpackNetwork;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
@@ -14,6 +15,7 @@ public class BackpackInvMod {
 
     public BackpackInvMod(FMLJavaModLoadingContext context) {
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        BackpackNetwork.register();
         MinecraftForge.EVENT_BUS.register(BackpackEvents.class);
     }
 }

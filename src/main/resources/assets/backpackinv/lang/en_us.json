@@ -1,0 +1,10 @@
+{
+  "key.categories.backpackinv": "Sophisticated Backpacks Inventory Link",
+  "key.backpackinv.toggle_custom_backpack": "Toggle Custom Backpack Support (hover an item)",
+  "message.backpackinv.toggle.added": "Added custom backpack support: %s",
+  "message.backpackinv.toggle.removed": "Removed custom backpack support: %s",
+  "message.backpackinv.toggle.already_supported": "This item is already supported by default.",
+  "message.backpackinv.toggle.not_container": "This item has no usable inventory, so it was not added.",
+  "message.backpackinv.toggle.hover_item": "Open an inventory or container screen, hover an item, then press the key.",
+  "message.backpackinv.toggle.limit": "The custom backpack support list is full."
+}

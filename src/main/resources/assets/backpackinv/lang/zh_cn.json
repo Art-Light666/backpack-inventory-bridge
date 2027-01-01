@@ -1,0 +1,10 @@
+{
+  "key.categories.backpackinv": "精妙背包连接物品栏",
+  "key.backpackinv.toggle_custom_backpack": "添加/移除自定义背包支持（鼠标悬停物品时）",
+  "message.backpackinv.toggle.added": "已添加自定义背包支持：%s",
+  "message.backpackinv.toggle.removed": "已移除自定义背包支持：%s",
+  "message.backpackinv.toggle.already_supported": "这个物品已经默认支持，不需要添加",
+  "message.backpackinv.toggle.not_container": "这个物品没有可用的背包物品栏，未添加",
+  "message.backpackinv.toggle.hover_item": "请打开物品栏或容器界面，把鼠标移到物品上再按快捷键",
+  "message.backpackinv.toggle.limit": "自定义背包支持列表已满"
+}

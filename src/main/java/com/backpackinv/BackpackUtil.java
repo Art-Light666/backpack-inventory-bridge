@@ -1,5 +1,6 @@
 package com.backpackinv;
 
+import com.backpackinv.custom.CustomBackpackSupport;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -26,12 +27,29 @@ public final class BackpackUtil {
             return false;
         }
         String name = id.toString();
+        return matchesConfiguredPrefix(name) || CustomBackpackSupport.contains(name);
+    }
+
+    public static boolean matchesConfiguredPrefix(String itemId) {
         for (String prefix : Config.BACKPACK_FILTERS.get()) {
-            if (!prefix.isEmpty() && name.startsWith(prefix)) {
+            if (!prefix.isEmpty() && itemId.startsWith(prefix)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * True for any item that exposes a usable Forge item handler, regardless of
+     * whether it is currently in the backpack support list.
+     */
+    public static boolean exposesInventory(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        LazyOptional<IItemHandler> optional = stack.getCapability(ForgeCapabilities.ITEM_HANDLER);
+        IItemHandler handler = optional.resolve().orElse(null);
+        return handler instanceof IItemHandlerModifiable && handler.getSlots() > 0;
     }
 
     public static IItemHandlerModifiable getBackpackHandler(ItemStack stack) {

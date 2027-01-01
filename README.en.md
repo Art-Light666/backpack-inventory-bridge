@@ -7,7 +7,7 @@ were in your inventory, while they stay inside the backpack.
 
 - Official name: 精妙背包连接物品栏
 - Mod ID: `backpackinv`
-- Version: 2.1.0
+- Version: 2.2.0
 - Author: Art-Light666
 - Game version: Minecraft 1.20.1 / Forge 47.x
 - Required dependencies: none
@@ -29,6 +29,24 @@ What works:
 - Soul charms: can be used by Toyohime's Fan while they stay inside the backpack.
 
 Items stay in the backpack. This mod does not take them out.
+
+## Add custom backpacks in game (keybind)
+
+Only Sophisticated Backpacks is supported by default. Other **container/backpack items that can store items** (they have their own inventory, like a backpack or chest) can be added in game:
+
+1. Open your inventory or any container screen.
+2. Hover the mouse over that backpack/container item.
+3. Press the key (default **F8**).
+   - On success you'll see "Added custom backpack support: ...".
+   - Press the same key again on that item to remove it.
+4. To change the key: Options → Controls → Key Binds → category "Sophisticated Backpacks Inventory Link" → "Toggle Custom Backpack Support (hover an item)".
+
+Notes:
+
+- Only container items that can store things are accepted. Tools, weapons, food, and items that only work while held or equipped in a Curios slot are refused.
+- Items that need to be held or equipped do not become backpack effects by being added.
+- The list is saved in the current world and synced between server and client.
+- Different tiers may be different items; add each one separately.
 
 ## What is Curios and how is it related?
 
@@ -76,7 +94,7 @@ Curios accessory slots
 | --- | --- |
 | Sophisticated Backpacks | Supported by default, all tiers |
 | Sophisticated Backpack in the Curios back slot | Supported with Curios installed |
-| Other backpack mods | Not recognized by default. You can try adding their item ID prefix to `items.backpackItemFilters`; only Sophisticated Backpacks is guaranteed for now |
+| Other backpack/container mods | Not recognized by default. You can add container items with the in-game keybind, or add their item ID prefix to `items.backpackItemFilters` to add many at once. Only Sophisticated Backpacks is guaranteed for now |
 
 Example configuration (edit on both client and server):
 
@@ -104,7 +122,7 @@ Press F3+H to show advanced tooltips with item IDs.
 | Curios | Optional: recognizes a Sophisticated Backpack worn in the Curios back slot; does not activate accessories inside backpacks |
 | Other mods | If an item normally works automatically while in your inventory (a passive item), it also works inside a Sophisticated Backpack; items that need manual use still have to be held |
 
-Only Sophisticated Backpacks is supported as a backpack by default, plus the Toyohime's Fan soul-charm compatibility and the Curios back slot. Other backpack mods and mods that only check your inventory in their own logic are not built in.
+Only Sophisticated Backpacks is supported by default. Other container items can be added with the in-game keybind or in batches through ID prefixes in the config; Toyohime's Fan soul charms and the Curios back slot have separate compatibility. Mods that only check your inventory in their own logic are not built in.
 
 ## Configuration
 
@@ -128,6 +146,7 @@ No setting moves items out of backpacks.
 - Items remain in the backpack; this mod only makes them work as if they were in your inventory.
 - Items used manually (by right-clicking) still need to be held.
 - Accessories that only work when equipped in Curios slots still do not work from a backpack.
+- Custom backpacks added with the keybind work only for container items that can store things; held-only or equip-only items do not become backpack effects by being added.
 - The Toyohime's Fan soul-charm compatibility is built for version 1.2.0; later versions of the fan addon may need an update.
 - Other backpack mods are not recognized by default, and adding a prefix does not guarantee they will work.
 
@@ -139,7 +158,7 @@ Requires JDK 17.
 gradlew build
 ```
 
-The jar is written to `build/libs/backpackinv-2.1.0.jar`.
+The jar is written to `build/libs/backpackinv-2.2.0.jar`.
 
 The Gradle wrapper in this repository uses a Tencent mirror URL. Switch
 `gradle/wrapper/gradle-wrapper.properties` back to `services.gradle.org` if
