@@ -4,6 +4,7 @@ import com.backpackinv.custom.CustomBackpackSupport;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -13,21 +14,39 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class BackpackUtil {
+    /**
+     * Item registry ids never change at runtime, so avoid doing a registry lookup
+     * and string construction for every inventory/backpack slot on every tick.
+     */
+    private static final Map<Item, String> ITEM_IDS = new ConcurrentHashMap<>();
+
     private BackpackUtil() {
+    }
+
+    private static String itemId(Item item) {
+        String id = ITEM_IDS.get(item);
+        if (id != null) {
+            return id;
+        }
+        ResourceLocation location = ForgeRegistries.ITEMS.getKey(item);
+        if (location == null) {
+            return null;
+        }
+        id = location.toString();
+        ITEM_IDS.put(item, id);
+        return id;
     }
 
     public static boolean isBackpackItem(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id == null) {
-            return false;
-        }
-        String name = id.toString();
-        return matchesConfiguredPrefix(name) || CustomBackpackSupport.contains(name);
+        String name = itemId(stack.getItem());
+        return name != null && (matchesConfiguredPrefix(name) || CustomBackpackSupport.contains(name));
     }
 
     public static boolean matchesConfiguredPrefix(String itemId) {
@@ -69,7 +88,7 @@ public final class BackpackUtil {
      * main inventory, offhand, or Curios slots.
      */
     public static List<IItemHandlerModifiable> collectBackpackHandlers(Player player) {
-        List<IItemHandlerModifiable> handlers = new ArrayList<>();
+        List<IItemHandlerModifiable> handlers = new ArrayList<>(4);
 
         Inventory inventory = player.getInventory();
         for (ItemStack stack : inventory.items) {
@@ -110,11 +129,10 @@ public final class BackpackUtil {
         if (stack.isEmpty()) {
             return false;
         }
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id == null) {
+        String name = itemId(stack.getItem());
+        if (name == null) {
             return false;
         }
-        String name = id.toString();
         for (String configured : ids) {
             if (configured.equalsIgnoreCase(name)) {
                 return true;

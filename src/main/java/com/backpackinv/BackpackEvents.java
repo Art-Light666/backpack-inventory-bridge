@@ -3,6 +3,7 @@ package com.backpackinv;
 import com.backpackinv.custom.CustomBackpackSavedData;
 import com.backpackinv.custom.CustomBackpackSupport;
 import com.backpackinv.network.BackpackNetwork;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -26,12 +27,10 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Method;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class BackpackEvents {
-    private static final Map<Class<?>, Boolean> TICK_OVERRIDE_CACHE = new ConcurrentHashMap<>();
     private static final Set<String> WARNED_ITEMS = ConcurrentHashMap.newKeySet();
 
     /**
@@ -39,6 +38,27 @@ public final class BackpackEvents {
      */
     private static final String[] INVENTORY_TICK_NAMES = {"m_6883_", "inventoryTick"};
     private static final String[] TOTEM_CHECK_NAMES = {"m_21262_", "checkTotemDeathProtection"};
+
+    /**
+     * Cached per item class instead of a ConcurrentHashMap lookup on every tick.
+     */
+    private static final ClassValue<Boolean> TICK_OVERRIDE_CACHE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> clazz) {
+            for (String name : INVENTORY_TICK_NAMES) {
+                try {
+                    Method method = clazz.getMethod(name, ItemStack.class, Level.class, Entity.class,
+                            int.class, boolean.class);
+                    return method.getDeclaringClass() != Item.class;
+                } catch (NoSuchMethodException ignored) {
+                    // try the next runtime mapping name
+                } catch (RuntimeException e) {
+                    return true;
+                }
+            }
+            return true;
+        }
+    };
 
     private static volatile boolean totemCheckResolved;
     private static volatile Method totemCheckMethod;
@@ -102,34 +122,49 @@ public final class BackpackEvents {
                     continue;
                 }
 
-                ItemStack before = stack.copy();
+                boolean changed;
                 try {
-                    stack.inventoryTick(level, player, 0, false);
+                    changed = tickItemStack(stack, level, player);
                 } catch (RuntimeException e) {
                     warnOnce(stack, e);
                     continue;
                 }
-                if (!ItemStack.isSameItemSameTags(before, stack) || before.getCount() != stack.getCount()) {
+                if (changed) {
                     handler.setStackInSlot(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
                 }
             }
         }
     }
 
-    private static boolean overridesInventoryTick(Item item) {
-        return TICK_OVERRIDE_CACHE.computeIfAbsent(item.getClass(), clazz -> {
-            for (String name : INVENTORY_TICK_NAMES) {
-                try {
-                    Method method = clazz.getMethod(name, ItemStack.class, Level.class, Entity.class, int.class, boolean.class);
-                    return method.getDeclaringClass() != Item.class;
-                } catch (NoSuchMethodException ignored) {
-                    // try the next runtime mapping name
-                } catch (RuntimeException e) {
-                    return true;
-                }
+    /**
+     * Ticks one item stack and reports whether its item, count or NBT changed.
+     * Only NBT that actually exists is snapshotted; untagged items do not need
+     * a full ItemStack copy just to compare state after the tick.
+     */
+    static boolean tickItemStack(ItemStack stack, Level level, Player player) {
+        Item beforeItem = stack.getItem();
+        int beforeCount = stack.getCount();
+        CompoundTag beforeTag = stack.getTag();
+        if (beforeTag != null) {
+            beforeTag = beforeTag.copy();
+        }
+
+        stack.inventoryTick(level, player, 0, false);
+
+        boolean changed = stack.getItem() != beforeItem || stack.getCount() != beforeCount;
+        if (!changed) {
+            CompoundTag afterTag = stack.getTag();
+            if (beforeTag == null) {
+                changed = afterTag != null;
+            } else {
+                changed = !beforeTag.equals(afterTag);
             }
-            return true;
-        });
+        }
+        return changed;
+    }
+
+    private static boolean overridesInventoryTick(Item item) {
+        return TICK_OVERRIDE_CACHE.get(item.getClass());
     }
 
     private static void warnOnce(ItemStack stack, Throwable throwable) {

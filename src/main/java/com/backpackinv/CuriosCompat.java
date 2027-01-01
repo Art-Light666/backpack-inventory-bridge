@@ -13,43 +13,55 @@ import java.lang.reflect.Method;
  * Finds backpacks that are worn in a Curios slot (for example Sophisticated Backpacks' "back" slot).
  */
 public final class CuriosCompat {
-    private static boolean initialized;
-    private static Object inventoryCapability;
-    private static Method getEquippedCurios;
+    private static volatile boolean initialized;
+    private static volatile Object inventoryCapability;
+    private static volatile Method getEquippedCurios;
 
     private CuriosCompat() {
     }
 
-    private static synchronized void init() {
+    private static void init() {
         if (initialized) {
             return;
         }
-        initialized = true;
-        try {
-            Class<?> capabilityClass = Class.forName("top.theillusivec4.curios.api.CuriosCapability");
-            Field field = capabilityClass.getField("INVENTORY");
-            inventoryCapability = field.get(null);
-            Class<?> handlerClass = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
-            getEquippedCurios = handlerClass.getMethod("getEquippedCurios");
-        } catch (Throwable ignored) {
-            inventoryCapability = null;
-            getEquippedCurios = null;
+        synchronized (CuriosCompat.class) {
+            if (initialized) {
+                return;
+            }
+            try {
+                Class<?> capabilityClass = Class.forName("top.theillusivec4.curios.api.CuriosCapability");
+                Field field = capabilityClass.getField("INVENTORY");
+                Object capability = field.get(null);
+                Class<?> handlerClass = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
+                Method method = handlerClass.getMethod("getEquippedCurios");
+                inventoryCapability = capability;
+                getEquippedCurios = method;
+            } catch (Throwable ignored) {
+                inventoryCapability = null;
+                getEquippedCurios = null;
+            } finally {
+                initialized = true;
+            }
         }
     }
 
     @SuppressWarnings("rawtypes")
     public static IItemHandler getEquippedCurios(Player player) {
-        init();
-        if (inventoryCapability == null || getEquippedCurios == null) {
+        if (!initialized) {
+            init();
+        }
+        Object capability = inventoryCapability;
+        Method method = getEquippedCurios;
+        if (capability == null || method == null) {
             return null;
         }
         try {
-            LazyOptional<?> optional = player.getCapability((Capability) inventoryCapability);
+            LazyOptional<?> optional = player.getCapability((Capability) capability);
             Object curiosHandler = optional.resolve().orElse(null);
             if (curiosHandler == null) {
                 return null;
             }
-            Object equipped = getEquippedCurios.invoke(curiosHandler);
+            Object equipped = method.invoke(curiosHandler);
             if (equipped instanceof IItemHandler handler) {
                 return handler;
             }

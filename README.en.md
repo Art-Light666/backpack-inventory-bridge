@@ -9,7 +9,7 @@ were in your inventory, while they stay inside the backpack.
 
 - Official name: 精妙背包连接物品栏
 - Mod ID: `backpackinv`
-- Version: 2.2.3
+- Version: 2.2.4
 - Author: Art-Light666
 - Game version: Minecraft 1.20.1 / Forge 47.x
 - Required dependencies: none
@@ -134,7 +134,7 @@ File: `config/backpackinv-common.toml`
 | --- | --- | --- |
 | `general.enabled` | `true` | Master switch |
 | `general.tickBackpackContents` | `true` | Make passive items work from backpacks |
-| `general.tickOnClientSide` | `true` | Also process on the client (usually leave it) |
+| `general.tickOnClientSide` | `true` | Also process on the client; if you still have stutter, set it to `false` to skip one client-side simulation pass (client-only item tick visuals may differ) |
 | `general.totemFromBackpack` | `true` | Use totems from backpacks on death |
 | `general.touhouLittleMaidFanCompat` | `true` | Let Toyohime's Fan use soul charms from backpacks (requires the fan addon) |
 | `items.backpackItemFilters` | `["sophisticatedbackpacks:"]` | Which items count as backpacks; add other backpack mod ID prefixes |
@@ -160,7 +160,7 @@ Requires JDK 17.
 gradlew build
 ```
 
-The jar is written to `build/libs/backpackinv-2.2.3.jar`.
+The jar is written to `build/libs/backpackinv-2.2.4.jar`.
 
 The Gradle wrapper in this repository uses a Tencent mirror URL. Switch
 `gradle/wrapper/gradle-wrapper.properties` back to `services.gradle.org` if

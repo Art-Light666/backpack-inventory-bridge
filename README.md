@@ -7,7 +7,7 @@
 一个 Forge 1.20.1 附属模组：让**精妙背包里的物品**像放在物品栏里一样生效，同时物品始终留在背包里。
 
 - 模组 ID：`backpackinv`
-- 版本：2.2.3
+- 版本：2.2.4
 - 作者：Art-Light666
 - 游戏版本：Minecraft 1.20.1 / Forge 47.x
 - 必需前置：无
@@ -132,7 +132,7 @@ backpackItemFilters = ["sophisticatedbackpacks:", "othermod:"]
 | --- | --- | --- |
 | `general.enabled` | `true` | 总开关 |
 | `general.tickBackpackContents` | `true` | 让背包里的被动道具生效 |
-| `general.tickOnClientSide` | `true` | 客户端也一起处理（一般不用改） |
+| `general.tickOnClientSide` | `true` | 客户端也一起处理；如果还遇到卡顿，可设为 `false`，少做一份客户端模拟（依赖客户端物品 tick 的视觉效果可能不同） |
 | `general.totemFromBackpack` | `true` | 死亡时使用背包里的图腾 |
 | `general.touhouLittleMaidFanCompat` | `true` | 让山海扇能使用背包里的魂符（需要安装山海扇附属） |
 | `items.backpackItemFilters` | `["sophisticatedbackpacks:"]` | 哪些物品算背包；添加其它背包模组的 ID 前缀 |
@@ -158,7 +158,7 @@ backpackItemFilters = ["sophisticatedbackpacks:", "othermod:"]
 gradlew build
 ```
 
-生成的 jar 在 `build/libs/backpackinv-2.2.3.jar`。
+生成的 jar 在 `build/libs/backpackinv-2.2.4.jar`。
 
 本仓库的 Gradle wrapper 使用腾讯镜像地址；如有需要，可在 `gradle/wrapper/gradle-wrapper.properties` 中改回 `services.gradle.org`。
 
