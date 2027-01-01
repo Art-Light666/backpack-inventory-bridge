@@ -1,130 +1,98 @@
-# Backpack Inventory Bridge
+[简体中文](README.md) | [English](README.en.md)
 
-A Forge 1.20.1 addon mod that makes items inside **carried backpacks** behave more
-like items in the player's inventory, while the items stay inside the backpack.
+# Backpack Inventory Bridge（背包物品栏桥接）
 
-- Mod ID: `backpackinv`
-- Loader: Forge 1.20.1 (47.x)
-- Required dependencies: none
-- Optional compatibility: Curios, Sophisticated Backpacks, Touhou Little Maid +
-  Toyohime's Fan addon (`tlm_silent_blade`)
+一个 Forge 1.20.1 附属模组：让**随身背包里的物品**像放在玩家物品栏里一样生效，同时物品始终留在背包里。
 
-## What it does
+- 模组 ID：`backpackinv`
+- 版本：2.1.0
+- 加载器：Forge 1.20.1（47.x）
+- 所需前置：无
+- 可选兼容：Curios、Sophisticated Backpacks（精妙背包）、Touhou Little Maid（车万女仆）+ 绵月丰姬的山海扇附属（`tlm_silent_blade`）
+- 许可证：MIT
 
-### 1. Inventory tick for backpack contents
+## 功能
 
-Every tick, items stored in carried backpacks receive `ItemStack#inventoryTick`,
-just like items in the player's inventory.
+### 1. 背包内物品模拟物品栏 tick
 
-- Runs on both client and server by default (like vanilla inventory ticking);
-  can be switched to server-only.
-- Only items whose class overrides `inventoryTick` are processed, so ordinary
-  blocks/materials cost almost nothing.
-- Durability, count and NBT changes are written back through the backpack's item
-  handler. Nothing is moved out of the backpack.
-- This covers inventory-tick passives such as Apotheosis potion charms, ProjectE
-  Repair Talisman, Reliquary Pyromancer Staff, CrockPot Gnaw's Coin, Enigmatic
-  Legacy's Enigmatic Amulet, and similar items.
+每个 tick，随身背包里的物品都会收到 `ItemStack#inventoryTick` 调用，和放在玩家物品栏时一样。
 
-### 2. Totems work from a backpack
+- 默认客户端和服务端都会执行（与原版物品栏的行为一致），可在配置中改为仅服务端执行。
+- 只处理真正重写了 `inventoryTick` 的物品，普通方块和材料几乎没有开销。
+- 耐久、数量和 NBT 的变化会通过背包的物品处理器写回，物品不会被取出背包。
+- 覆盖 Apotheosis 药水护符、ProjectE 修复护符、Reliquary 火法师杖、CrockPot 的 Gnaw's Coin、谜之遗产的 Enigmatic Amulet 等物品。
 
-If the player would die and no inventory/Curios totem was used, the mod looks in
-carried backpacks for a configured totem.
+### 2. 背包里的图腾
 
-- One copy is temporarily put in the player's main hand and the game's own
-  `checkTotemDeathProtection` is invoked, so mods that modify vanilla totem logic
-  (for example Better Totem of Undying) apply their own enhanced effects. The
-  previous main-hand item is restored immediately afterwards.
-- The totem is then consumed from the backpack (damageable totems lose 1
-  durability, other totems are consumed).
-- If the game does not recognise the configured item, vanilla totem effects are
-  applied as a fallback.
-- Default totem list: `minecraft:totem_of_undying`; configurable via
-  `items.totemItems`. The `ys` config also lists `avaritia:infinity_totem`.
+当玩家即将死亡，且物品栏/Curios 里的图腾都没有触发时，模组会去随身背包里寻找配置好的图腾。
 
-### 3. Soul charms stay in the backpack and work with Toyohime's Fan
+- 先把一个图腾副本临时放到主手，调用游戏自身的 `checkTotemDeathProtection`，这样修改了原版图腾逻辑的模组（例如 Better Totem of Undying）可以照常应用增强效果；调用后立刻还原之前的主手物品。
+- 然后从背包里扣除这枚图腾（可损耗图腾失去 1 点耐久，其它图腾消耗一个）。
+- 如果游戏没有识别配置的这个物品，则按原版图腾效果保底。
+- 默认图腾列表：`minecraft:totem_of_undying`，可通过 `items.totemItems` 配置；`ys` 整合包配置另外包含 `avaritia:infinity_totem`。
 
-For the Touhou Little Maid fan addon `tlm_silent_blade` (Toyohime's Fan of
-Mountains & Seas / 绵月丰姬的山海扇), soul charms (smart slabs) now work while
-they remain inside a carried backpack.
+### 3. 魂符留在背包里，配合山海扇使用
 
-- The fan addon normally scans only the player's own inventory for soul charms.
-  This mod adds a small compatibility layer (Mixin based) that extends the fan's
-  charm search with backpack-backed "charm slots".
-- Reads and writes go through the backpack's item handler via a shadow Inventory
-  view. When a maid is released, the soul charm's updated state is written back
-  into the same backpack slot. When a maid is recalled, the resulting soul charm
-  is placed into an empty soul charm slot inside the backpack.
-- Soul charms are never moved to the player's inventory.
-- Works for both filled (`smart_slab_has_maid` / `smart_slab_init`) and empty
-  (`smart_slab_empty`) soul charms.
-- The compatibility layer is applied only when the `tlm_silent_blade` mod is
-  installed; the mixin config has a plugin that gates it on that mod.
-- Toggle: `general.touhouLittleMaidFanCompat` (default `true`, requires restart).
-- Built against the method layout of `tlm_silent_blade` 1.2.0. If the addon
-  changes its internals, the injections use `require = 0` and degrade without
-  crashing; an update to this mod may then be needed.
+对于 Touhou Little Maid 的山海扇附属 `tlm_silent_blade`（绵月丰姬的山海扇），魂符（smart slab）现在留在随身背包里也能生效。
 
-### 4. Backpacks in Curios slots
+- 山海扇附属原本只扫描玩家自己的物品栏。本模组加入了一个小型兼容层（基于 Mixin），为山海扇的魂符搜索扩展了“背包版魂符槽位”。
+- 读写通过阴影 Inventory 视图交给背包的物品处理器：放出女仆后，魂符更新后的状态写回背包的同一个槽位；收回女仆时，生成的魂符会放入背包里的空魂符槽位。
+- 魂符不会被移动到玩家物品栏。
+- 同时支持填有女仆的魂符（`smart_slab_has_maid` / `smart_slab_init`）和空魂符（`smart_slab_empty`）。
+- 只有在安装 `tlm_silent_blade` 时才会启用兼容层；Mixin 配置带有一个插件，根据该模组是否加载来生效。
+- 开关：`general.touhouLittleMaidFanCompat`（默认 `true`，需要重启）。
+- 按 `tlm_silent_blade` 1.2.0 的方法结构编写。如果附属以后改动内部实现，注入使用 `require = 0`，会安静降级，不会导致崩溃；届时可能需要更新本模组。
 
-Backpacks worn in Curios slots are included when the equipped Curios inventory is
-available. Curios is accessed through reflection, so it is not a build dependency.
+### 4. Curios 槽位里的背包
 
-## Supported backpacks
+通过反射读取 Curios 已装备物品栏，把戴在 Curios 槽位里的背包也纳入；Curios 不是构建时的必需依赖。
 
-A carried item is treated as a backpack when:
+## 支持的背包
 
-1. its registry id starts with one of `items.backpackItemFilters` (default
-   `sophisticatedbackpacks:`), and
-2. its ItemStack exposes a Forge `IItemHandler` capability that is modifiable.
+满足以下两个条件时，携带的物品会被视为背包：
 
-Add other backpack mod prefixes to `items.backpackItemFilters` to include them.
-No code changes are needed for any backpack whose ItemStack exposes a Forge
-`IItemHandler` capable inventory.
+1. 物品的注册 ID 以 `items.backpackItemFilters` 中的某个前缀开头（默认 `sophisticatedbackpacks:`）；
+2. 它的 ItemStack 暴露可修改的 Forge `IItemHandler` 能力。
 
-## Configuration
+把其它背包模组的 ID 前缀加入 `items.backpackItemFilters` 就能支持它们；只要该背包的 ItemStack 提供可用的 Forge `IItemHandler` 物品栏，就不需要改代码。
 
-`config/backpackinv-common.toml`
+## 配置
 
-| Key | Default | Description |
+配置文件：`config/backpackinv-common.toml`
+
+| 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `general.enabled` | `true` | Master switch |
-| `general.tickBackpackContents` | `true` | Simulate `inventoryTick` for backpack contents |
-| `general.tickOnClientSide` | `true` | Also tick on the client, like vanilla |
-| `general.totemFromBackpack` | `true` | Use totems from backpacks on death |
-| `general.touhouLittleMaidFanCompat` | `true` | In-place soul-charm compatibility for Toyohime's Fan (when `tlm_silent_blade` is installed) |
-| `items.backpackItemFilters` | `["sophisticatedbackpacks:"]` | Backpack registry id prefixes |
-| `items.totemItems` | `["minecraft:totem_of_undying"]` | Items that act as backpack totems |
+| `general.enabled` | `true` | 总开关 |
+| `general.tickBackpackContents` | `true` | 模拟背包内物品的 `inventoryTick` |
+| `general.tickOnClientSide` | `true` | 客户端也执行 tick，与原版一致 |
+| `general.totemFromBackpack` | `true` | 死亡时从背包使用图腾 |
+| `general.touhouLittleMaidFanCompat` | `true` | 山海扇魂符原地兼容（安装 `tlm_silent_blade` 时生效） |
+| `items.backpackItemFilters` | `["sophisticatedbackpacks:"]` | 背包注册 ID 前缀 |
+| `items.totemItems` | `["minecraft:totem_of_undying"]` | 可作为背包图腾的物品 |
 
-No setting moves items out of backpacks.
+没有会让物品离开背包的配置项。
 
-## Compatibility notes
+## 兼容性说明
 
-- Inventory effects implemented through `Item#inventoryTick` and death totems
-  work generically from backpacks.
-- Mods that scan the player's inventory in their own event handlers need a
-  dedicated compatibility hook. The Toyohime's Fan soul-charm support is such a
-  hook; it is implemented inside this mod and does not modify or repackage the
-  original mod jar.
-- Items that only work when equipped in Curios slots are not activated from
-  backpacks.
-- Active-use items still need to be held in hand. The fan compatibility above
-  only makes the fan's soul-charm search see backpack contents.
-- The simulated tick uses slot id `0` and `selected = false`; a few items that
-  depend on the real slot/selection index may behave slightly differently.
-- Built for Forge 1.20.1 (47.x). Some vanilla methods are invoked by their
-  runtime (SRG) names via reflection, with official-name fallbacks for dev runs.
+- 通过 `Item#inventoryTick` 和死亡图腾实现的效果，可以通用地在背包里生效。
+- 在自身事件处理器里直接扫描玩家物品栏的模组，需要专门的兼容钩子。山海扇的魂符支持就是这样一个钩子，它实现在本模组内部，不修改也不重打包原模组的 jar。
+- 只有佩戴在 Curios 槽位才生效的物品，不会从背包里被激活。
+- 主动使用的物品仍然需要拿在手里；上面的山海扇兼容只是让山海扇查找魂符时能看到背包里的内容。
+- 模拟 tick 使用的槽位 ID 是 `0`，`selected = false`；少数依赖真实槽位或选中索引的物品可能表现略有差异。
+- 适用于 Forge 1.20.1（47.x）。部分原版方法通过运行时（SRG）名称反射调用，并带有用于开发环境的官方名回退。
 
-## Build
+## 构建
 
-Requires JDK 17.
+需要 JDK 17。
 
 ```
 gradlew build
 ```
 
-The jar is written to `build/libs/backpackinv-2.1.0.jar`.
+构建出的 jar 位于 `build/libs/backpackinv-2.1.0.jar`。
 
-## License
+本仓库的 Gradle wrapper 使用腾讯镜像地址；如有需要，可在 `gradle/wrapper/gradle-wrapper.properties` 中改回 `services.gradle.org`。
+
+## 许可证
 
 MIT
