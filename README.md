@@ -1,10 +1,12 @@
 [简体中文](README.md) | [English](README.en.md)
 
-# Backpack Inventory Bridge（背包物品栏桥接）
+# 精妙背包连接物品栏
 
 一个 Forge 1.20.1 附属模组：让**随身背包里的物品**像放在玩家物品栏里一样生效，同时物品始终留在背包里。
 
+- 模组名称：精妙背包连接物品栏
 - 模组 ID：`backpackinv`
+- 作者：Art-Light666
 - 版本：2.1.0
 - 加载器：Forge 1.20.1（47.x）
 - Java：17

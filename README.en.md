@@ -1,11 +1,13 @@
 [简体中文](README.md) | English
 
-# Backpack Inventory Bridge
+# 精妙背包连接物品栏
 
 A Forge 1.20.1 addon mod that makes items inside **carried backpacks** behave more
 like items in the player's inventory, while the items stay inside the backpack.
 
+- Official name: 精妙背包连接物品栏
 - Mod ID: `backpackinv`
+- Author: Art-Light666
 - Version: 2.1.0
 - Loader: Forge 1.20.1 (47.x)
 - Java: 17
